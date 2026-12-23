@@ -62,14 +62,16 @@
     state.textContent = n ? "" : "No comments yet. Yours would be the first.";
     state.hidden = !!n;
   }
-  function load(again) {
+  // The service answers two people at the same moment and turns the third away, so wait a random while and ask again.
+  function load(left) {
     ask("/v1/comments?thread=" + encodeURIComponent(thread)).then(function (r) {
+      if (r.body.error === "resting") left = 1;
       if (r.status !== 200 || !Array.isArray(r.body.comments)) throw new Error("unexpected answer");
       r.body.comments.forEach(draw);
       count();
       if (r.body.more) { state.hidden = false; state.textContent = "These are the newest comments; older ones are not shown."; }
     }).catch(function () {
-      if (again) { setTimeout(function () { load(false); }, 2000); return; }
+      if (left > 1) { setTimeout(function () { load(left - 1); }, 1000 + Math.random() * 3000); return; }
       state.hidden = false;
       state.textContent = DOWN;
       root.classList.add("is-down");
@@ -82,7 +84,7 @@
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var text = form.elements.text.value.trim();
-    if (text.length < 2) { say("Please write something first.", "bad"); form.elements.text.focus(); return; }
+    if (!text) { say("Please write something first.", "bad"); form.elements.text.focus(); return; }
     button.disabled = true;
     say("Sending…");
     ask("/v1/comments", {
@@ -98,5 +100,5 @@
     }).catch(function () { say(BUSY, "bad"); }).then(function () { button.disabled = false; });
   });
   form.hidden = false;
-  load(true);
+  load(4);
 })();
