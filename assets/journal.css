@@ -19,8 +19,9 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
-body { margin: 0; background: var(--ground); color: var(--text); font: 400 var(--s-body)/1.65 var(--body); overflow-wrap: break-word; }
-.wrap { max-width: 72rem; margin: 0 auto; padding: 0 1.25rem; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--ground); color: var(--text); font: 400 var(--s-body)/1.65 var(--body); overflow-wrap: break-word; }
+main { flex: 1 0 auto; }
+.wrap { width: 100%; max-width: 72rem; margin: 0 auto; padding: 0 1.25rem; }
 a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: .2em; }
 a:hover { color: var(--text); }
 :focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; border-radius: 2px; }
@@ -150,6 +151,7 @@ details p { color: var(--soft); margin-top: .4rem; }
 .comments input, .comments textarea { width: 100%; font: 400 var(--s-body)/1.5 var(--body); color: var(--text); background: var(--deep); border: 1px solid var(--field); border-radius: var(--r-field); padding: .65rem .8rem; }
 .comments input { max-width: 20rem; min-height: 46px; }
 .comments textarea { min-height: 8rem; resize: vertical; }
+.comments ::placeholder { color: var(--muted); opacity: 1; }
 .comments .gone { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .comments button { justify-self: start; min-height: 46px; padding: 0 1.5rem; font: 600 var(--s-small)/1 var(--body); color: #fff; background: var(--button); border: 1px solid var(--button-line); border-radius: var(--r-pill); cursor: pointer; }
 .comments button:hover { background: var(--button-over); }
