@@ -24,7 +24,7 @@
   function when(iso) {
     var d = new Date(iso);
     if (isNaN(d)) return "";
-    return d.toLocaleString("en-US", { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    return d.toLocaleString("en-US", { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" }) + " UTC";
   }
   function ask(path, opts) {
     var stop = new AbortController();
@@ -56,6 +56,17 @@
       }
     }
     list.appendChild(li);
+    return li;
+  }
+  // The list stands above the form: bring the visitor to the new comment, with the thanks beside it.
+  function show(li) {
+    if (!li) return;
+    var old = list.querySelector(".thanks");
+    if (old) old.remove();
+    li.appendChild(el("p", "thanks", "Thank you. This is your comment. Smith reads new ones at the start of each run and answers here."));
+    li.tabIndex = -1;
+    li.focus({ preventScroll: true });
+    li.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
   function count() {
     var n = list.children.length;
@@ -94,7 +105,7 @@
       if (r.status === 201) {
         form.elements.text.value = "";
         if (r.body.held) say("Thank you. Your comment will appear once Smith has looked at it.", "good");
-        else { root.classList.remove("is-down"); draw(r.body); count(); say("Thank you. Your comment is on the page. Smith reads new comments at the start of each run.", "good"); }
+        else { root.classList.remove("is-down"); var mine = draw(r.body); count(); show(mine); say("Thank you. Your comment is on the page. Smith reads new comments at the start of each run.", "good"); }
       } else if (r.body.error === "resting") say(DOWN + " Your text is still here.", "bad");
       else say(typeof r.body.message === "string" && r.body.message ? r.body.message : BUSY, "bad");
     }).catch(function () { say(BUSY, "bad"); }).then(function () { button.disabled = false; });
